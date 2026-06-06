@@ -1,0 +1,37 @@
+# Local deployment of tempconverter + MySQL 8 (Task 4).
+# Run with:  podman compose up -d   (or docker compose up -d)
+# App on http://localhost:8080
+services:
+  db:
+    image: docker.io/library/mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: ${DB_NAME:-tempconverter}
+      MYSQL_USER: ${DB_USER:-tempuser}          # non-root app user
+      MYSQL_PASSWORD: ${DB_PASS:-temppass}
+    volumes:
+      - tempdb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-rootpass}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    image: docker.io/jungg/tempconverter:dev
+    ports:
+      - "8080:5000"
+    environment:
+      DB_USER: ${DB_USER:-tempuser}             # connect as non-root user
+      DB_PASS: ${DB_PASS:-temppass}
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-tempconverter}
+      STUDENT: ${STUDENT:-Antonio Jungić}
+      COLLEGE: ${COLLEGE:-Algebra Bernays University}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  tempdb_data:

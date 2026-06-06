@@ -12,13 +12,17 @@ app = Flask(__name__)
 # Configure secret key for flask - used for session sharing
 app.config['SECRET_KEY'] = 'your-secret-key'
 
-# Configure database details, these need to be changed depending on how you configured mysql container
-db_user = environ.get('DB_USER', 'CHANGEME')
-db_pass = environ.get('DB_PASS', 'CHANGEME')
-db_host = environ.get('DB_HOST', 'CHANGEME')
-db_name = environ.get('DB_NAME', 'CHANGEME')
+# Configure database connection from environment.
+db_user = environ.get('DB_USER')
+db_pass = environ.get('DB_PASS')
+db_host = environ.get('DB_HOST')
+db_name = environ.get('DB_NAME')
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://'+db_user+':'+db_pass+'@'+db_host+'/'+db_name
+if db_host and db_user and db_pass and db_name:
+    app.config['SQLALCHEMY_DATABASE_URI'] = f'mysql+pymysql://{db_user}:{db_pass}@{db_host}/{db_name}'
+else:
+    # Fallback for local runs and tests with no MySQL server configured.
+    app.config['SQLALCHEMY_DATABASE_URI'] = environ.get('DATABASE_URL', 'sqlite:///tempconverter.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 student = environ.get('STUDENT', 'Default Student')
@@ -51,6 +55,10 @@ with app.app_context():
     else:
         raise RuntimeError('Database not reachable after retries')
 
+def celsius_to_fahrenheit(celsius):
+    """Convert Celsius to Fahrenheit, rounded to 2 decimals."""
+    return round((celsius * 1.8) + 32, 2)
+
 class TemperatureForm(FlaskForm):
     celsius = StringField('Celsius', validators=[InputRequired()])
     submit = SubmitField('Convert')
@@ -60,7 +68,7 @@ def index():
     form = TemperatureForm()
     if form.validate_on_submit():
         celsius = float(form.celsius.data)
-        fahrenheit = round(((celsius * 1.8) + 32),2)
+        fahrenheit = celsius_to_fahrenheit(celsius)
         temperature = Temperature(celsius=celsius, fahrenheit=fahrenheit, ip_address=request.remote_addr, user_agent=request.user_agent.string)
         db.session.add(temperature)
         db.session.commit()
