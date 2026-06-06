@@ -1,0 +1,163 @@
+# tempconverter on Kubernetes: 1x MySQL, 2x app (on different nodes), Ingress on :80.
+# Apply with:  kubectl apply -f tempconverter.yaml
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: tempconverter-db
+type: Opaque
+stringData:
+  DB_USER: tempuser            # non-root user the app connects as
+  DB_PASS: temppass
+  DB_NAME: tempconverter
+  MYSQL_ROOT_PASSWORD: rootpass
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tempconverter-cfg
+data:
+  STUDENT: "Antonio Jungić"
+  COLLEGE: "Algebra Bernays University"
+  DB_HOST: "mysql"
+  DB_PORT: "3306"
+---
+# ---------------- MySQL (single instance) ----------------
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: mysql }
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels: { app: mysql }
+    spec:
+      containers:
+        - name: mysql
+          image: docker.io/library/mysql:8
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_DATABASE
+              valueFrom: { secretKeyRef: { name: tempconverter-db, key: DB_NAME } }
+            - name: MYSQL_USER
+              valueFrom: { secretKeyRef: { name: tempconverter-db, key: DB_USER } }
+            - name: MYSQL_PASSWORD
+              valueFrom: { secretKeyRef: { name: tempconverter-db, key: DB_PASS } }
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom: { secretKeyRef: { name: tempconverter-db, key: MYSQL_ROOT_PASSWORD } }
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+          readinessProbe:
+            exec:
+              command: ["mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-prootpass"]
+            initialDelaySeconds: 10
+            periodSeconds: 5
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: mysql-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+spec:
+  selector: { app: mysql }
+  ports:
+    - port: 3306
+      targetPort: 3306
+---
+# ---------------- App (2 replicas, different nodes) ----------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tempapp
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: tempapp }
+  # Required pod anti-affinity + N nodes means we cannot surge an extra pod
+  # during updates (it would have nowhere to schedule). Replace in place.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels: { app: tempapp }
+    spec:
+      # One replica per node.
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels: { app: tempapp }
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - name: app
+          image: docker.io/jungg/tempconverter:dev
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef: { name: tempconverter-cfg }
+            - secretRef: { name: tempconverter-db }
+          readinessProbe:
+            httpGet: { path: /, port: 5000 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /, port: 5000 }
+            initialDelaySeconds: 45
+            periodSeconds: 15
+            failureThreshold: 4
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits:   { cpu: "500m", memory: "256Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tempapp
+spec:
+  selector: { app: tempapp }
+  ports:
+    - port: 80
+      targetPort: 5000
+---
+# ---------------- Ingress on port 80 ----------------
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tempapp
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: tempapp
+                port:
+                  number: 80
