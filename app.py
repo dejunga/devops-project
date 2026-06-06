@@ -5,6 +5,8 @@ from wtforms import StringField, SubmitField
 from wtforms.validators import InputRequired
 from datetime import datetime
 from os import environ
+import time
+from sqlalchemy.exc import OperationalError
 
 app = Flask(__name__)
 # Configure secret key for flask - used for session sharing
@@ -33,7 +35,21 @@ class Temperature(db.Model):
     user_agent = db.Column(db.String(200), nullable=False)
 
 with app.app_context():
-    db.create_all()
+    # Robust startup: the DB container may not be ready yet, and with multiple
+    # gunicorn workers / app replicas several processes may call create_all at
+    # once. Retry while the DB is unreachable; tolerate "table already exists"
+    # (MySQL error 1050) from a concurrent creator.
+    for attempt in range(30):
+        try:
+            db.create_all()
+            break
+        except OperationalError as exc:
+            code = exc.orig.args[0] if exc.orig and exc.orig.args else None
+            if code == 1050:  # table already created by another process
+                break
+            time.sleep(2)  # DB not ready yet, wait and retry
+    else:
+        raise RuntimeError('Database not reachable after retries')
 
 class TemperatureForm(FlaskForm):
     celsius = StringField('Celsius', validators=[InputRequired()])
