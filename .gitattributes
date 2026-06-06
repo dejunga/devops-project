@@ -1,0 +1,6 @@
+# Keep LF for files executed inside Linux containers / VMs.
+*.sh   text eol=lf
+*.hcl  text eol=lf
+Dockerfile text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
