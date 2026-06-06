@@ -17,9 +17,10 @@ db_user = environ.get('DB_USER')
 db_pass = environ.get('DB_PASS')
 db_host = environ.get('DB_HOST')
 db_name = environ.get('DB_NAME')
+db_port = environ.get('DB_PORT', '3306')
 
 if db_host and db_user and db_pass and db_name:
-    app.config['SQLALCHEMY_DATABASE_URI'] = f'mysql+pymysql://{db_user}:{db_pass}@{db_host}/{db_name}'
+    app.config['SQLALCHEMY_DATABASE_URI'] = f'mysql+pymysql://{db_user}:{db_pass}@{db_host}:{db_port}/{db_name}'
 else:
     # Fallback for local runs and tests with no MySQL server configured.
     app.config['SQLALCHEMY_DATABASE_URI'] = environ.get('DATABASE_URL', 'sqlite:///tempconverter.db')
