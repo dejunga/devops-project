@@ -103,12 +103,12 @@ for line, sz in [
 # ---------------- 2. Agenda ----------------
 s = new("Agenda - Learning Outcomes")
 bullets(s, [
-    "LO2 - Build, push & update the container image",
     "LO1 - Container vs Virtual Machine resource usage",
+    "LO2 - Build, push & update the container image",
     "LO3 - Local deployment with podman + tests/CI",
     "LO4 - Simple orchestrator: HashiCorp Nomad",
-    "LO6 - Complex orchestrator: Kubernetes (minikube)",
     "LO5 - Troubleshooting & reflection",
+    "LO6 - Complex orchestrator: Kubernetes (minikube)",
 ])
 
 # ---------------- LO2 ----------------
