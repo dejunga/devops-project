@@ -1,0 +1,4 @@
+$ curl -s http://$(minikube ip)/ | grep title
+<title>TempConverter</title>
+Antonio Jungić
+Algebra Bernays University

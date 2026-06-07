@@ -1,0 +1,4 @@
+$ curl -s http://192.168.133.50:80/ | grep title
+<title>TempConverter</title>
+Antonio Jungić
+Algebra Bernays University

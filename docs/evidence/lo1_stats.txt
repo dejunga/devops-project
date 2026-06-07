@@ -1,0 +1,4 @@
+$ podman stats --no-stream --format table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}
+NAME        CPU %       MEM USAGE / LIMIT
+tempdb      2.59%       471.1MB / 16.6GB
+tempapp     0.99%       120.3MB / 16.6GB

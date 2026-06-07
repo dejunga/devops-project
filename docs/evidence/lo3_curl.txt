@@ -1,0 +1,4 @@
+$ curl -s http://localhost:8080/ | grep -E 'title|Antonio|Algebra'
+<title>TempConverter</title>
+Antonio Jungić
+Algebra Bernays University

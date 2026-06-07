@@ -1,0 +1,5 @@
+$ nomad node status
+ID        Node Pool  DC   Name   Class   Drain  Eligibility  Status
+67f985d3  default    dc1  node3  <none>  false  eligible     ready
+0e287e26  default    dc1  node1  <none>  false  eligible     ready
+1f1f8224  default    dc1  node2  <none>  false  eligible     ready

@@ -1,0 +1,4 @@
+$ podman ps --format table {{.Names}}\t{{.Status}}\t{{.Ports}}
+NAMES       STATUS                  PORTS
+tempdb      Up 4 minutes (healthy)  3306/tcp, 33060/tcp
+tempapp     Up 4 minutes            0.0.0.0:8080->5000/tcp

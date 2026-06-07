@@ -1,0 +1,4 @@
+$ podman exec tempdb mysql -utempuser -ptemppass -D tempconverter -e SELECT id,celsius,fahrenheit,ip_address FROM temperature;
+mysql: [Warning] Using a password on the command line interface can be insecure.
+id	celsius	fahrenheit	ip_address
+1	100	212	10.89.0.4

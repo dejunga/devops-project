@@ -1,0 +1,36 @@
+$ nomad job status tempconverter
+ID            = tempconverter
+Name          = tempconverter
+Submit Date   = 2026-06-07T13:26:52+02:00
+Type          = service
+Priority      = 50
+Datacenters   = dc1
+Namespace     = default
+Node Pool     = default
+Status        = running
+Periodic      = false
+Parameterized = false
+
+Summary
+Task Group  Queued  Starting  Running  Failed  Complete  Lost  Unknown
+app         0       0         2        0       0         0     0
+db          0       0         1        0       0         0     0
+lb          0       0         1        0       0         0     0
+
+Latest Deployment
+ID          = 9544cd0c
+Status      = successful
+Description = Deployment completed successfully
+
+Deployed
+Task Group  Desired  Placed  Healthy  Unhealthy  Progress Deadline
+app         2        2       2        0          2026-06-07T13:37:32+02:00
+db          1        1       1        0          2026-06-07T13:37:03+02:00
+lb          1        1       1        0          2026-06-07T13:37:03+02:00
+
+Allocations
+ID        Node ID   Task Group  Version  Desired  Status   Created    Modified
+2f1ac8c5  0e287e26  app         0        run      running  3m48s ago  3m8s ago
+6644c121  1f1f8224  lb          0        run      running  3m48s ago  3m38s ago
+8c27cff8  1f1f8224  db          0        run      running  3m48s ago  3m36s ago
+9c9c563f  1f1f8224  app         0        run      running  3m48s ago  3m8s ago

@@ -1,0 +1,5 @@
+$ kubectl get pods -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE           NOMINATED NODE   READINESS GATES
+mysql-744f98f947-5r5lb    1/1     Running   0          17h   10.244.1.4   minikube-m02   <none>           <none>
+tempapp-d8bfb96bb-ng426   1/1     Running   0          17h   10.244.1.6   minikube-m02   <none>           <none>
+tempapp-d8bfb96bb-sjspc   1/1     Running   0          17h   10.244.0.7   minikube       <none>           <none>
