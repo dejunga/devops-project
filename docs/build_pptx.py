@@ -74,7 +74,7 @@ def bullets(slide, items, top=1.4, size=20):
         p = tf.paragraphs[0] if first else tf.add_paragraph()
         first = False
         lvl0 = not it.startswith("  ")
-        r = p.add_run(); r.text = ("• " if lvl0 else "   – ") + it.strip()
+        r = p.add_run(); r.text = ("• " if lvl0 else "   - ") + it.strip()
         r.font.size = Pt(size if lvl0 else size-3)
         r.font.color.rgb = DARK
         p.space_after = Pt(6)
@@ -90,7 +90,7 @@ def new(title=None, color=ACCENT):
 s = new()
 b = s.shapes.add_textbox(Inches(0.8), Inches(2.2), Inches(11.7), Inches(3))
 tf = b.text_frame; tf.word_wrap = True
-p = tf.paragraphs[0]; r = p.add_run(); r.text = "Intro to DevOps — Project"
+p = tf.paragraphs[0]; r = p.add_run(); r.text = "Intro to DevOps - Project"
 r.font.size = Pt(44); r.font.bold = True; r.font.color.rgb = ACCENT
 for line, sz in [
     ("Containerizing & deploying the tempconverter application", 24),
@@ -101,18 +101,18 @@ for line, sz in [
     r.font.size = Pt(sz); r.font.color.rgb = DARK
 
 # ---------------- 2. Agenda ----------------
-s = new("Agenda — Learning Outcomes")
+s = new("Agenda - Learning Outcomes")
 bullets(s, [
-    "LO2 — Build, push & update the container image",
-    "LO1 — Container vs Virtual Machine resource usage",
-    "LO3 — Local deployment with podman + tests/CI",
-    "LO4 — Simple orchestrator: HashiCorp Nomad",
-    "LO6 — Complex orchestrator: Kubernetes (minikube)",
-    "LO5 — Troubleshooting & reflection",
+    "LO2 - Build, push & update the container image",
+    "LO1 - Container vs Virtual Machine resource usage",
+    "LO3 - Local deployment with podman + tests/CI",
+    "LO4 - Simple orchestrator: HashiCorp Nomad",
+    "LO6 - Complex orchestrator: Kubernetes (minikube)",
+    "LO5 - Troubleshooting & reflection",
 ])
 
 # ---------------- LO2 ----------------
-s = new("LO2 — Container image (Dockerfile)")
+s = new("LO2 - Container image (Dockerfile)")
 bullets(s, [
     "Base python:3.12-slim; apt-get update && upgrade (update all packages)",
     "EXPOSE 5000/tcp",
@@ -122,7 +122,7 @@ bullets(s, [
 ], top=1.3, size=20)
 code_box(s, ev("lo2_images.txt"), top=4.4, height=2.4, size=14)
 
-s = new("LO2 — Push & update (latest / dev)")
+s = new("LO2 - Push & update (latest / dev)")
 code_box(s,
     "$ podman build -t docker.io/jungg/tempconverter:latest .\n"
     "$ podman push  docker.io/jungg/tempconverter:latest\n\n"
@@ -133,7 +133,7 @@ code_box(s,
     top=1.3, height=4.8, size=14)
 
 # ---------------- LO1 ----------------
-s = new("LO1 — Container vs Virtual Machine")
+s = new("LO1 - Container vs Virtual Machine")
 table_txt = (
     "Metric                 Container (podman)     VM (multipass/VirtualBox)\n"
     "---------------------  ---------------------  -------------------------\n"
@@ -147,11 +147,11 @@ code_box(s, table_txt, top=1.3, height=2.9, size=14)
 code_box(s, ev("lo1_stats.txt"), top=4.4, height=2.4, size=14)
 
 # ---------------- LO3 ----------------
-s = new("LO3 — Local podman deploy (app + MySQL)")
+s = new("LO3 - Local podman deploy (app + MySQL)")
 code_box(s, ev("lo3_ps.txt") + "\n\n" + ev("lo3_curl.txt") + "\n\n" + ev("lo3_mysql.txt"),
          top=1.3, height=5.6, size=13)
 
-s = new("LO3 — Unit & integration tests")
+s = new("LO3 - Unit & integration tests")
 _pt = ev("lo3_pytest.txt").splitlines()
 _pt_tail = "\n".join(_pt[-6:]) if len(_pt) > 6 else "\n".join(_pt)
 code_box(s, "$ pytest -q\n\n" + _pt_tail, top=1.3, height=3.0, size=12)
@@ -161,16 +161,16 @@ bullets(s, [
 ], top=4.6, size=18)
 
 # ---------------- LO4 Nomad ----------------
-s = new("LO4 — Nomad: cluster & job")
+s = new("LO4 - Nomad: cluster & job")
 code_box(s, ev("nomad_nodes.txt") + "\n\n" + ev("nomad_job.txt"), top=1.3, height=5.6, size=10)
 
-s = new("LO4 — Nomad: app via Traefik (port 80)")
+s = new("LO4 - Nomad: app via Traefik (port 80)")
 code_box(s, ev("nomad_curl.txt") +
     "\n\n2 app replicas placed on different nodes (node1 + node2)\n"
     "1 MySQL, 1 Traefik load balancer on :80",
     top=1.3, height=3.0, size=14)
 
-s = new("LO4 — Nomad: scaling to 3 replicas")
+s = new("LO4 - Nomad: scaling to 3 replicas")
 code_box(s,
     "$ nomad job scale tempconverter app 3\n\n"
     "Placement Failure\n"
@@ -181,16 +181,16 @@ code_box(s,
     top=1.3, height=4.6, size=14)
 
 # ---------------- LO6 Kubernetes ----------------
-s = new("LO6 — Kubernetes: nodes & pods")
+s = new("LO6 - Kubernetes: nodes & pods")
 code_box(s, ev("k8s_nodes.txt") + "\n\n" + ev("k8s_pods.txt"), top=1.3, height=5.6, size=10)
 
-s = new("LO6 — Kubernetes: app via Ingress (port 80)")
+s = new("LO6 - Kubernetes: app via Ingress (port 80)")
 code_box(s, ev("k8s_curl.txt") +
     "\n\n2 app pods on different nodes (podAntiAffinity)\n"
     "MySQL (PVC) + Service + Ingress on :80",
     top=1.3, height=3.0, size=14)
 
-s = new("LO6 — Kubernetes: scaling to 3 replicas")
+s = new("LO6 - Kubernetes: scaling to 3 replicas")
 code_box(s,
     "$ kubectl scale deploy/tempapp --replicas=3\n"
     "$ kubectl get pods -l app=tempapp\n"
@@ -203,7 +203,7 @@ code_box(s,
     top=1.3, height=4.8, size=14)
 
 # ---------------- Reflection ----------------
-s = new("LO6 — Reflection: Nomad vs Kubernetes")
+s = new("LO6 - Reflection: Nomad vs Kubernetes")
 code_box(s,
     "Aspect             Nomad (simple)         Kubernetes (complex)\n"
     "-----------------  ---------------------  ----------------------\n"
@@ -219,7 +219,7 @@ bullets(s, [
 ], top=4.8, size=18)
 
 # ---------------- LO5 Troubleshooting ----------------
-s = new("LO5 — Troubleshooting highlights")
+s = new("LO5 - Troubleshooting highlights")
 bullets(s, [
     "Docker Hub 2FA → use a Personal Access Token; push from inside the VM",
     "create_all() race (multi worker/replica) → retry + tolerate MySQL 1050",
@@ -232,15 +232,31 @@ bullets(s, [
 # ---------------- Closing ----------------
 s = new("Summary")
 bullets(s, [
-    "Image built, pushed (latest + dev), updated — LO2",
-    "Container vs VM measured: ~12x disk, ~80x faster start — LO1",
-    "Local podman deploy, non-root DB user, 7 tests, CI — LO3",
-    "Nomad: 2 replicas on different nodes, Traefik :80, scale doc — LO4",
-    "Kubernetes: 2 pods on different nodes, Ingress :80, scale doc — LO6",
-    "Troubleshooting + reflection documented — LO5",
+    "Image built, pushed (latest + dev), updated - LO2",
+    "Container vs VM measured: ~12x disk, ~80x faster start - LO1",
+    "Local podman deploy, non-root DB user, 7 tests, CI - LO3",
+    "Nomad: 2 replicas on different nodes, Traefik :80, scale doc - LO4",
+    "Kubernetes: 2 pods on different nodes, Ingress :80, scale doc - LO6",
+    "Troubleshooting + reflection documented - LO5",
     "All code & configs in the git repository",
 ])
 
-out = os.path.join(HERE, "TempConverter_Presentation.pptx")
+out = os.path.join(HERE, os.environ.get("PPTX_OUT", "TempConverter_Presentation.pptx"))
 prs.save(out)
+
+
+def sanitize_dashes(path):
+    """Replace em/en dashes with '-' across every XML part (incl. the template master)."""
+    import zipfile
+    tmp = path + ".tmp"
+    with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename.endswith(".xml"):
+                data = data.replace("—".encode(), b"-").replace("–".encode(), b"-")
+            zout.writestr(item, data)
+    os.replace(tmp, path)
+
+
+sanitize_dashes(out)
 print("SAVED:", out, "slides:", len(prs.slides._sldIdLst))
