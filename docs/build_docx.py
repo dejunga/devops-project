@@ -126,6 +126,8 @@ r = ttl.add_run("Intro to DevOps - Project\nContainerizing and Deploying the tem
 r.bold = True; r.font.size = Pt(18)
 sub = doc.add_paragraph(); sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
 r = sub.add_run("Antonio Jungic  -  Algebra Bernays University"); r.font.size = Pt(12)
+link = doc.add_paragraph(); link.alignment = WD_ALIGN_PARAGRAPH.CENTER
+r = link.add_run("Source code: https://github.com/dejunga/devops-project"); r.font.size = Pt(11)
 doc.add_paragraph()
 
 # ============================ ABSTRACT ============================
@@ -330,6 +332,8 @@ for ref in [
 
 # ============================ APPENDICES ============================
 h1("Appendices (source code and configuration)")
+p("All source code and configuration files are available in the public Git repository at "
+  "https://github.com/dejunga/devops-project. The most important files are listed below.")
 code_appendix("Appendix A - Dockerfile", "Dockerfile")
 code_appendix("Appendix B - compose.yaml (local podman deployment)", "compose.yaml")
 code_appendix("Appendix C - app.py (application, key parts)", "app.py")
