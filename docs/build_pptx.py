@@ -252,82 +252,78 @@ bullets(s, [
 # ---------- speaker notes (Presenter View) ----------
 NOTES = [
     # 1 Title
-    "I'm Antonio Jungic, Algebra Bernays. My task: containerize the tempconverter app - "
-    "a Flask temperature converter backed by MySQL - and deploy it on a simple and a "
-    "complex orchestrator. Simple is HashiCorp Nomad; complex is Kubernetes, run locally "
-    "with minikube. Both use the same images from Docker Hub, run multi-node, and expose "
+    "My name is Antonio Jungic from Algebra Bernays. My job was to put the tempconverter "
+    "app into a container and run it. It is a small Flask web app that converts Celsius to "
+    "Fahrenheit and uses a MySQL database. I deploy it on two systems: a simple one, "
+    "Nomad, and a complex one, Kubernetes with minikube. Both use the same image and show "
     "the app on port 80.",
     # 2 Agenda
-    "Walk the six learning outcomes quickly so the professor knows the structure: "
-    "resource comparison, the image, local deployment with tests, the simple "
-    "orchestrator (Nomad), troubleshooting, and the complex one (Kubernetes).",
+    "These are the six topics I will show: container versus virtual machine, the image, "
+    "running it locally with tests, the simple system Nomad, problems I fixed, and the "
+    "complex system Kubernetes.",
     # 3 LO2 Dockerfile
-    "The image meets every requirement: apt update+upgrade (all OS packages), EXPOSE 5000, "
-    "pip install requirements, and starts Flask via gunicorn; it runs as the non-root "
-    "user appuser. SHOW (optional): open the Dockerfile and point at apt upgrade, "
-    "EXPOSE 5000, pip install, USER appuser, and the gunicorn CMD line.",
+    "This file builds the image. It updates all packages, opens port 5000, installs what "
+    "the app needs, and starts the app with gunicorn. It also runs as a normal user, not "
+    "root. SHOW (optional): open the Dockerfile and point to these lines.",
     # 4 LO2 images
-    "Two tags because the task is build-then-update: latest is the first build (baseline), "
-    "dev is the updated image after changing the HTML title to TempConverter. Same image, "
-    "two versions - that's the create -> update workflow. Note the small ~183 MB size. "
-    "SHOW: optionally open hub.docker.com/r/jungg/tempconverter to prove both tags exist.",
+    "I have two versions of the image. 'latest' is the first build. 'dev' is the same "
+    "image after I changed the page title to TempConverter. So 'latest' is the original "
+    "and 'dev' is the updated one. The image is small, about 183 MB. SHOW: open Docker "
+    "Hub to show both tags.",
     # 5 LO1 container vs VM
-    "Same app measured both ways - that's why the app RAM is identical (~119 MB). A "
-    "container shares the host kernel; a VM boots its own whole OS, and that is the "
-    "overhead: ~160 MB idle, 2.2 GB disk, ~83 s boot. So container is megabytes and "
-    "seconds, VM is gigabytes and minutes - about 12x disk and 80x faster start. Density "
-    "and speed is why orchestrators schedule containers; VMs still win on isolation. "
-    "Screenshot is live podman stats.",
+    "I ran the same app two ways. The app itself uses the same memory, about 119 MB, in "
+    "both. The difference is the virtual machine also runs a full operating system. That "
+    "costs a lot: more memory, about 2.2 GB of disk, and 83 seconds to start. A container "
+    "starts in about one second and is much smaller. So containers are faster and lighter; "
+    "virtual machines give stronger separation. This picture is live podman stats.",
     # 6 LO3 deploy
-    "Local deployment with podman: the app and MySQL containers are running; the app "
-    "connects to the database as the NON-ROOT user tempuser, and the SELECT proves a "
-    "conversion was stored. SHOW: open http://localhost:8080 in the browser, do a live "
-    "100 -> 212 conversion, show your name and college on the page.",
+    "Here the app and the database run locally with podman. The app talks to the database "
+    "as a normal user, not root. The SELECT shows a saved conversion, so the app and the "
+    "database really work together. SHOW: open http://localhost:8080, convert 100 to 212 "
+    "live, and show my name and college on the page.",
     # 7 LO3 tests
-    "Unit tests cover the conversion function; integration tests drive the HTTP endpoint "
-    "and the database. 7 passed. A GitHub Actions pipeline runs these tests and then "
-    "builds the image. SHOW (optional): the .github/workflows/ci.yml file.",
+    "I wrote tests. Some test only the math, some test the whole web page and the "
+    "database. All 7 pass. I also made a pipeline that runs the tests and builds the image "
+    "automatically. SHOW (optional): the ci.yml file.",
     # 8 LO4 Nomad nodes
-    "Why Nomad for the simple orchestrator: a single binary, HCL job files, built-in "
-    "service discovery. Here is a two-node cluster, both nodes ready.",
+    "Nomad is my simple system. I picked it because it is one small program, easy to set "
+    "up. Here are two nodes, both ready.",
     # 9 LO4 Nomad job
-    "The job runs one MySQL, two app replicas, and a Traefik load balancer. Point at the "
-    "Node column: the two app allocations are on node1 and node2 - the distinct_hosts "
-    "constraint keeps replicas on different nodes, as required.",
+    "This runs one database, two copies of the app, and a load balancer. Look at the Node "
+    "column: the two app copies are on node1 and node2. So the two copies are on different "
+    "nodes, like the task asked.",
     # 10 LO4 Nomad LB
-    "Hitting the Traefik load balancer on port 80 returns the app: the TempConverter "
-    "title and my name and college. So traffic enters on :80 and is balanced across the "
-    "two replicas. SHOW (optional): refresh the curl a couple of times.",
+    "When I open port 80, the load balancer sends me to the app. I can see the title and "
+    "my name and college. So users come in on port 80 and the traffic is shared between "
+    "the two copies.",
     # 11 LO4 Nomad scaling
-    "Scaling to three: because replicas must be on distinct nodes, the third stays queued "
-    "with a placement failure until I add a third node - then it schedules one per node. "
-    "This documents requirement 6c. SHOW (optional): run the scale command live.",
+    "If I ask for three copies, the third one waits, because each copy needs its own node "
+    "and I only have two. After I add a third node, it starts. This answers the 'scale to "
+    "3' part. SHOW (optional): run the scale command live.",
     # 12 LO6 k8s nodes
-    "Kubernetes via minikube is the complex orchestrator - same goals, richer platform. "
-    "Here is a two-node cluster.",
+    "Kubernetes with minikube is my complex system. Same goal, bigger tool. Here are two "
+    "nodes.",
     # 13 LO6 k8s pods
-    "Two app pods scheduled on different nodes using required podAntiAffinity, plus the "
-    "MySQL pod. An Ingress exposes the app on port 80. Point at the NODE column to show "
-    "the pods are on different nodes.",
+    "Two app pods on different nodes, plus the database. An Ingress shows the app on port "
+    "80. Look at the NODE column to see the pods are on different nodes.",
     # 14 LO6 k8s scaling
-    "Same scaling story as Nomad but in Kubernetes terms: scale to 3, the third pod is "
-    "Pending because anti-affinity needs a third node; minikube node add provides it and "
-    "the pod schedules. Shows the concept is identical, only the syntax differs.",
+    "Same idea as Nomad. I ask for three, the third pod waits because it needs a third "
+    "node. I add a node with 'minikube node add' and it starts. The idea is the same, only "
+    "the commands are different.",
     # 15 Reflection
-    "Reflection (Task 9): Nomad was faster to stand up and simpler to read - one binary, "
-    "one file - so it fits simpler or smaller environments. Kubernetes has more moving "
-    "parts but a far bigger ecosystem and managed cloud offerings, so it fits larger or "
-    "complex environments.",
+    "What I learned: Nomad was faster and simpler to set up, good for small projects. "
+    "Kubernetes is bigger and has more tools and cloud support, good for large projects. "
+    "So I would use Nomad for simple cases and Kubernetes for complex ones.",
     # 16 Troubleshooting
-    "Briefly mention two or three real problems I solved: the database table-creation "
-    "race across workers, the Kubernetes anti-affinity vs rolling-update deadlock fixed "
-    "with maxSurge 0, and the Docker Hub 2FA token. All thirteen are in "
-    "docs/TROUBLESHOOTING.md.",
+    "I hit real problems and fixed them. For example, the app crashed when two copies "
+    "made the database table at the same time, so I added a retry. In Kubernetes an update "
+    "got stuck, and I fixed it with one setting. Docker Hub needed a token because of "
+    "2-factor login. All problems are listed in docs/TROUBLESHOOTING.md.",
     # 17 Summary
-    "Wrap up: every task is done and every learning outcome covered - image built and "
-    "updated, container-vs-VM measured, local deploy with tests, both orchestrators "
-    "deployed with replicas on different nodes and a load balancer on 80. All code and "
-    "configuration are in the git repository. SHOW (optional): the repo file tree.",
+    "To finish: I built and updated the image, compared a container with a virtual "
+    "machine, ran it locally with tests, and deployed it on both Nomad and Kubernetes "
+    "with two copies on different nodes and a load balancer on port 80. All the code is in "
+    "the git repository. SHOW (optional): the repo files.",
 ]
 for _slide, _txt in zip(prs.slides, NOTES):
     _slide.notes_slide.notes_text_frame.text = _txt
