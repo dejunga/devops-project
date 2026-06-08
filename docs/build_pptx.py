@@ -252,27 +252,32 @@ bullets(s, [
 # ---------- speaker notes (Presenter View) ----------
 NOTES = [
     # 1 Title
-    "Introduce yourself: name and college. One sentence on the task: I had to "
-    "containerize and deploy the tempconverter app - a Flask temperature converter "
-    "backed by MySQL - and deploy it on two orchestrators, a simple and a complex one. "
-    "SHOW: nothing yet, just the title.",
+    "I'm Antonio Jungic, Algebra Bernays. My task: containerize the tempconverter app - "
+    "a Flask temperature converter backed by MySQL - and deploy it on a simple and a "
+    "complex orchestrator. Simple is HashiCorp Nomad; complex is Kubernetes, run locally "
+    "with minikube. Both use the same images from Docker Hub, run multi-node, and expose "
+    "the app on port 80.",
     # 2 Agenda
     "Walk the six learning outcomes quickly so the professor knows the structure: "
     "resource comparison, the image, local deployment with tests, the simple "
     "orchestrator (Nomad), troubleshooting, and the complex one (Kubernetes).",
     # 3 LO2 Dockerfile
-    "Explain the image meets every requirement: updates all OS packages, exposes 5000, "
-    "installs requirements, and starts Flask with gunicorn; it runs as a non-root user. "
-    "SHOW (optional): open the Dockerfile in the editor and point at these lines.",
+    "The image meets every requirement: apt update+upgrade (all OS packages), EXPOSE 5000, "
+    "pip install requirements, and starts Flask via gunicorn; it runs as the non-root "
+    "user appuser. SHOW (optional): open the Dockerfile and point at apt upgrade, "
+    "EXPOSE 5000, pip install, USER appuser, and the gunicorn CMD line.",
     # 4 LO2 images
-    "This is the built image pushed to Docker Hub as latest and dev (dev has the "
-    "TempConverter title change). Note the small ~183 MB size. "
+    "Two tags because the task is build-then-update: latest is the first build (baseline), "
+    "dev is the updated image after changing the HTML title to TempConverter. Same image, "
+    "two versions - that's the create -> update workflow. Note the small ~183 MB size. "
     "SHOW: optionally open hub.docker.com/r/jungg/tempconverter to prove both tags exist.",
     # 5 LO1 container vs VM
-    "The key result: the application itself costs the same (~119 MB) in a container and "
-    "in a VM, but the VM also carries a whole guest OS - about 12x more disk and 80x "
-    "slower to start. Containers win on density and speed; VMs win on isolation. "
-    "The screenshot is live podman stats.",
+    "Same app measured both ways - that's why the app RAM is identical (~119 MB). A "
+    "container shares the host kernel; a VM boots its own whole OS, and that is the "
+    "overhead: ~160 MB idle, 2.2 GB disk, ~83 s boot. So container is megabytes and "
+    "seconds, VM is gigabytes and minutes - about 12x disk and 80x faster start. Density "
+    "and speed is why orchestrators schedule containers; VMs still win on isolation. "
+    "Screenshot is live podman stats.",
     # 6 LO3 deploy
     "Local deployment with podman: the app and MySQL containers are running; the app "
     "connects to the database as the NON-ROOT user tempuser, and the SELECT proves a "
