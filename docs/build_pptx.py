@@ -249,6 +249,84 @@ bullets(s, [
     "All code & configs in the git repository",
 ])
 
+# ---------- speaker notes (Presenter View) ----------
+NOTES = [
+    # 1 Title
+    "Introduce yourself: name and college. One sentence on the task: I had to "
+    "containerize and deploy the tempconverter app - a Flask temperature converter "
+    "backed by MySQL - and deploy it on two orchestrators, a simple and a complex one. "
+    "SHOW: nothing yet, just the title.",
+    # 2 Agenda
+    "Walk the six learning outcomes quickly so the professor knows the structure: "
+    "resource comparison, the image, local deployment with tests, the simple "
+    "orchestrator (Nomad), troubleshooting, and the complex one (Kubernetes).",
+    # 3 LO2 Dockerfile
+    "Explain the image meets every requirement: updates all OS packages, exposes 5000, "
+    "installs requirements, and starts Flask with gunicorn; it runs as a non-root user. "
+    "SHOW (optional): open the Dockerfile in the editor and point at these lines.",
+    # 4 LO2 images
+    "This is the built image pushed to Docker Hub as latest and dev (dev has the "
+    "TempConverter title change). Note the small ~183 MB size. "
+    "SHOW: optionally open hub.docker.com/r/jungg/tempconverter to prove both tags exist.",
+    # 5 LO1 container vs VM
+    "The key result: the application itself costs the same (~119 MB) in a container and "
+    "in a VM, but the VM also carries a whole guest OS - about 12x more disk and 80x "
+    "slower to start. Containers win on density and speed; VMs win on isolation. "
+    "The screenshot is live podman stats.",
+    # 6 LO3 deploy
+    "Local deployment with podman: the app and MySQL containers are running; the app "
+    "connects to the database as the NON-ROOT user tempuser, and the SELECT proves a "
+    "conversion was stored. SHOW: open http://localhost:8080 in the browser, do a live "
+    "100 -> 212 conversion, show your name and college on the page.",
+    # 7 LO3 tests
+    "Unit tests cover the conversion function; integration tests drive the HTTP endpoint "
+    "and the database. 7 passed. A GitHub Actions pipeline runs these tests and then "
+    "builds the image. SHOW (optional): the .github/workflows/ci.yml file.",
+    # 8 LO4 Nomad nodes
+    "Why Nomad for the simple orchestrator: a single binary, HCL job files, built-in "
+    "service discovery. Here is a two-node cluster, both nodes ready.",
+    # 9 LO4 Nomad job
+    "The job runs one MySQL, two app replicas, and a Traefik load balancer. Point at the "
+    "Node column: the two app allocations are on node1 and node2 - the distinct_hosts "
+    "constraint keeps replicas on different nodes, as required.",
+    # 10 LO4 Nomad LB
+    "Hitting the Traefik load balancer on port 80 returns the app: the TempConverter "
+    "title and my name and college. So traffic enters on :80 and is balanced across the "
+    "two replicas. SHOW (optional): refresh the curl a couple of times.",
+    # 11 LO4 Nomad scaling
+    "Scaling to three: because replicas must be on distinct nodes, the third stays queued "
+    "with a placement failure until I add a third node - then it schedules one per node. "
+    "This documents requirement 6c. SHOW (optional): run the scale command live.",
+    # 12 LO6 k8s nodes
+    "Kubernetes via minikube is the complex orchestrator - same goals, richer platform. "
+    "Here is a two-node cluster.",
+    # 13 LO6 k8s pods
+    "Two app pods scheduled on different nodes using required podAntiAffinity, plus the "
+    "MySQL pod. An Ingress exposes the app on port 80. Point at the NODE column to show "
+    "the pods are on different nodes.",
+    # 14 LO6 k8s scaling
+    "Same scaling story as Nomad but in Kubernetes terms: scale to 3, the third pod is "
+    "Pending because anti-affinity needs a third node; minikube node add provides it and "
+    "the pod schedules. Shows the concept is identical, only the syntax differs.",
+    # 15 Reflection
+    "Reflection (Task 9): Nomad was faster to stand up and simpler to read - one binary, "
+    "one file - so it fits simpler or smaller environments. Kubernetes has more moving "
+    "parts but a far bigger ecosystem and managed cloud offerings, so it fits larger or "
+    "complex environments.",
+    # 16 Troubleshooting
+    "Briefly mention two or three real problems I solved: the database table-creation "
+    "race across workers, the Kubernetes anti-affinity vs rolling-update deadlock fixed "
+    "with maxSurge 0, and the Docker Hub 2FA token. All thirteen are in "
+    "docs/TROUBLESHOOTING.md.",
+    # 17 Summary
+    "Wrap up: every task is done and every learning outcome covered - image built and "
+    "updated, container-vs-VM measured, local deploy with tests, both orchestrators "
+    "deployed with replicas on different nodes and a load balancer on 80. All code and "
+    "configuration are in the git repository. SHOW (optional): the repo file tree.",
+]
+for _slide, _txt in zip(prs.slides, NOTES):
+    _slide.notes_slide.notes_text_frame.text = _txt
+
 out = os.path.join(HERE, os.environ.get("PPTX_OUT", "TempConverter_Presentation.pptx"))
 prs.save(out)
 
